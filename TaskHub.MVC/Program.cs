@@ -61,6 +61,7 @@ builder.Services.AddScoped<IValidator<UpdateTaskCommand>, UpdateTaskValidator>()
 builder.Services.AddSingleton<PriorityService>();
 builder.Services.AddSingleton<FirstTwoOptimizer>();
 builder.Services.AddSingleton<TaskQueueService>();
+builder.Services.AddSingleton<TaskStatisticsService>();
 
 
 

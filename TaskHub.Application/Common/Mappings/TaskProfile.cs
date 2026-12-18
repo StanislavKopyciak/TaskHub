@@ -21,6 +21,7 @@ public class TaskProfile : Profile
             .ForMember(d => d.Id, o => o.Ignore())
             .ForMember(d => d.CreatedAt, o => o.Ignore())
             .ForMember(d => d.UpdatedAt, o => o.Ignore())
+            .ForMember(d => d.CompletedAt, o => o.Ignore())
             .ForMember(d => d.State, o => o.Ignore())
             .ForMember(d => d.Priority, o => o.Ignore())
             .ForMember(d => d.User, o => o.Ignore())

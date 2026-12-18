@@ -1,6 +1,13 @@
 @{
     var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
     var userName = User?.Identity?.Name;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var taskPage = string.Equals(controller, "Task", StringComparison.OrdinalIgnoreCase);
+    var activeTasksPage = taskPage && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
+    var completedTasksPage = taskPage && string.Equals(action, "CompletedList", StringComparison.OrdinalIgnoreCase);
+    var statsActive = string.Equals(controller, "Statistics", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="uk">
@@ -11,6 +18,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/TaskHub.MVC.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
@@ -24,11 +32,20 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="Index">Активні завдання</a>
+                            <a class="nav-link text-dark @(activeTasksPage ? "fw-bold active" : "")" aria-current="@(activeTasksPage ? "page" : null)"
+                               asp-area="" asp-controller="Task" asp-action="Index">Активні завдання</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Task" asp-action="CompletedList">Виконані завдання</a>
+                            <a class="nav-link text-dark @(completedTasksPage ? "fw-bold active" : "")" aria-current="@(completedTasksPage ? "page" : null)"
+                               asp-area="" asp-controller="Task" asp-action="CompletedList">Виконані завдання</a>
                         </li>
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @(statsActive ? "fw-bold active" : "")" aria-current="@(statsActive ? "page" : null)"
+                                   asp-controller="Statistics" asp-action="Index">Статистика</a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav ms-auto">

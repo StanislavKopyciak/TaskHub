@@ -5,6 +5,7 @@ namespace TaskHub.MVC.Services;
 public static class KyivTime
 {
     private static readonly TimeZoneInfo Zone = FindZone();
+    public static TimeZoneInfo TimeZone => Zone;
     private static TimeZoneInfo FindZone()
     {
         foreach (var id in new[] { "Europe/Kyiv", "Europe/Kiev", "FLE Standard Time" })

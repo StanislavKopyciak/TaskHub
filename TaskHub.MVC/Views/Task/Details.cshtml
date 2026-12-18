@@ -13,6 +13,10 @@
         <dt class="col-sm-4">Наслідки запізнення</dt><dd class="col-sm-8">@(Model.Consequences?.ToString() ?? "Не вказано")</dd>
         <dt class="col-sm-4">Створено</dt><dd class="col-sm-8">@KyivTime.Display(Model.CreatedAt)</dd>
         <dt class="col-sm-4">Оновлено</dt><dd class="col-sm-8">@KyivTime.Display(Model.UpdatedAt)</dd>
+        @if (Model.State == State.Completed)
+        {
+            <dt class="col-sm-4">Завершено</dt><dd class="col-sm-8">@KyivTime.Display(Model.CompletedAt)</dd>
+        }
     </dl>
     @if (Model.Calculation is { } c)
     {

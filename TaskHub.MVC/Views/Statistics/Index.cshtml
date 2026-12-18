@@ -1,0 +1,229 @@
+@using System.Globalization
+@using TaskHub.Application.DTO.TaskItem
+@using TaskHub.Application.Services.TaskService
+@model TaskStatisticsDTO
+@{
+    ViewData["Title"] = "Статистика";
+    var culture = CultureInfo.GetCultureInfo("uk-UA");
+    string PercentText(double value) => value.ToString("0.#", culture) + "%";
+    string CssPercent(double value) => value.ToString("0.###", CultureInfo.InvariantCulture) + "%";
+    double Portion(int count, int total) => total == 0 ? 0 : 100d * count / total;
+    string DateLabel(DateOnly value) => value.ToString("dd.MM.yyyy", culture);
+    string PointLabel(ProductivityPoint point) => Model.Grouping switch
+    {
+        StatisticsGrouping.Day => point.StartDate.ToString("dd.MM", culture),
+        StatisticsGrouping.Month => point.StartDate.ToString("MMM yy", culture),
+        _ => point.StartDate.ToString("dd.MM", culture) + "–" + point.EndDate.ToString("dd.MM", culture)
+    };
+    string PointRange(ProductivityPoint point) => point.StartDate == point.EndDate
+        ? DateLabel(point.StartDate) : DateLabel(point.StartDate) + " – " + DateLabel(point.EndDate);
+    var periods = new[] {
+        (StatisticsPeriod.Last7Days, "7 днів"),
+        (StatisticsPeriod.Last30Days, "30 днів"),
+        (StatisticsPeriod.ThisYear, "Поточний рік"),
+        (StatisticsPeriod.AllTime, "За весь час")
+    };
+    var groupings = new[] {
+        (StatisticsGrouping.Day, "Дні"),
+        (StatisticsGrouping.Week, "Тижні"),
+        (StatisticsGrouping.Month, "Місяці")
+    };
+    var maximum = Math.Max(1, Model.Productivity.Count == 0 ? 0 : Model.Productivity.Max(p => p.Completed));
+    // Overdue tasks are a subset of active tasks. The ring uses three disjoint groups.
+    var activeOnTime = Model.ActiveTasks - Model.OverdueTasks;
+    var completionRing = Portion(Model.CompletedTasks, Model.TotalTasks);
+    var overdueRingEnd = Portion(Model.CompletedTasks + Model.OverdueTasks, Model.TotalTasks);
+    var activeOnTimePercent = TaskStatisticsDTO.Percent(activeOnTime, Model.TotalTasks);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/statistics.css" asp-append-version="true" />
+}
+
+<div class="statistics-page">
+    <div class="stats-heading">
+        <div>
+            <h1 class="h2 mb-1">Статистика</h1>
+            <p class="text-muted mb-0">Аналізуйте виконання завдань і власну продуктивність.</p>
+        </div>
+        <a asp-controller="Task" asp-action="Index" class="btn btn-outline-primary">Мої завдання</a>
+    </div>
+
+    <section class="stats-filter" aria-label="Період статистики">
+        <div>
+            <div class="stats-filter-label">Період</div>
+            <nav class="stats-options" aria-label="Оберіть період">
+                @foreach (var option in periods)
+                {
+                    bool selected = Model.Period == option.Item1;
+                    <a asp-controller="Statistics" asp-action="Index" asp-route-period="@option.Item1"
+                       class="btn btn-sm @(selected ? "btn-primary" : "btn-outline-secondary")"
+                       aria-current="@(selected ? "page" : null)">@option.Item2</a>
+                }
+            </nav>
+        </div>
+        <div class="stats-date-range">
+            <strong>@DateLabel(Model.From) — @DateLabel(Model.Through)</strong>
+        </div>
+    </section>
+
+    <section aria-label="Основні показники" class="stats-metrics">
+        <article class="card stats-metric accent-blue">
+            <div class="card-body">
+                <div class="stats-metric-label">Створено</div>
+                <div class="stats-metric-value" data-stat="total">@Model.TotalTasks</div>
+                <div class="stats-metric-note"></div>
+            </div>
+        </article>
+        <article class="card stats-metric accent-green">
+            <div class="card-body">
+                <div class="stats-metric-label">Виконано</div>
+                <div class="stats-metric-value" data-stat="completed">@Model.CompletedTasks</div>
+                <div class="stats-metric-note"></div>
+            </div>
+        </article>
+        <article class="card stats-metric accent-neutral">
+            <div class="card-body">
+                <div class="stats-metric-label">Невиконано</div>
+                <div class="stats-metric-value" data-stat="active">@Model.ActiveTasks</div>
+                <div class="stats-metric-note"></div>
+            </div>
+        </article>
+        <article class="card stats-metric accent-red">
+            <div class="card-body">
+                <div class="stats-metric-label">Прострочено</div>
+                <div class="stats-metric-value" data-stat="overdue">@Model.OverdueTasks</div>
+                <div class="stats-metric-note"></div>
+            </div>
+        </article>
+        <article class="card stats-metric accent-green">
+            <div class="card-body">
+                <div class="stats-metric-label">Відсоток виконання</div>
+                <div class="stats-metric-value" data-stat="completion-percent">@PercentText(Model.CompletionPercent)</div>
+                <div class="stats-metric-note"></div>
+            </div>
+        </article>
+    </section>
+
+    @if (Model.TotalTasks == 0)
+    {
+        <div class="alert alert-light border stats-empty" role="status">
+            <div><strong>Немає створених завдань за цей період.</strong>
+                <span class="text-muted d-block small">Оберіть інший період або створіть нове завдання, щоб почати відстежувати результати.</span>
+            </div>
+            <a asp-controller="Task" asp-action="Create" class="btn btn-primary btn-sm text-nowrap">Нове завдання</a>
+        </div>
+    }
+    else
+    {
+        <p class="stats-cohort-note text-muted small"></p>
+    }
+
+    <section class="card stats-panel" aria-labelledby="completion-title">
+        <div class="card-body">
+            <h2 id="completion-title" class="h5">Виконання та прострочення завдань</h2>
+            <p class="small text-muted"></p>
+            <div class="stats-donut-layout">
+                <div class="stats-ring @(Model.TotalTasks == 0 ? "ring-empty" : "")"
+                     style="--ring-completed:@CssPercent(completionRing);--ring-overdue-end:@CssPercent(overdueRingEnd)"
+                     role="img" aria-label="Виконано @PercentText(Model.CompletionPercent), прострочено @PercentText(Model.OverduePercent), невиконано і не прострочено @PercentText(activeOnTimePercent)">
+                    <div class="stats-ring-center">
+                        <strong>@PercentText(Model.CompletionPercent)</strong>
+                        <span>виконано</span>
+                    </div>
+                </div>
+                <div class="stats-ring-legend">
+                    <div class="stats-legend-item">
+                        <span class="stats-dot green" aria-hidden="true"></span><span>Виконано</span>
+                        <strong data-stat="ring-completed">@Model.CompletedTasks</strong>
+                        <span class="stats-legend-percent">@PercentText(Model.CompletionPercent)</span>
+                    </div>
+                    <div class="stats-legend-item">
+                        <span class="stats-dot red" aria-hidden="true"></span><span>Прострочено</span>
+                        <strong data-stat="ring-overdue">@Model.OverdueTasks</strong>
+                        <span class="stats-legend-percent" data-stat="overdue-percent">@PercentText(Model.OverduePercent)</span>
+                    </div>
+                    <div class="stats-legend-item">
+                        <span class="stats-dot blue" aria-hidden="true"></span><span>Невиконано (не прострочено)</span>
+                        <strong data-stat="ring-active-on-time">@activeOnTime</strong>
+                        <span class="stats-legend-percent" data-stat="active-on-time-percent">@PercentText(activeOnTimePercent)</span>
+                    </div>
+                    <div class="stats-legend-total"><span>Усього</span><strong>@Model.TotalTasks</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card stats-panel stats-trend" aria-labelledby="trend-title">
+        <div class="card-body">
+            <div class="stats-trend-heading">
+                <div>
+                    <h2 class="h5 mb-1" id="trend-title">Динаміка продуктивності</h2>
+                    <p class="small text-muted mb-0"></p>
+                </div>
+                <nav class="stats-options" aria-label="Групування графіка">
+                    @foreach (var option in groupings)
+                    {
+                        <a asp-controller="Statistics" asp-action="Index" asp-route-period="@Model.Period"
+                           asp-route-grouping="@option.Item1"
+                           class="btn btn-sm @(Model.Grouping == option.Item1 ? "btn-primary" : "btn-outline-secondary")"
+                           aria-current="@(Model.Grouping == option.Item1 ? "page" : null)">@option.Item2</a>
+                    }
+                </nav>
+            </div>
+            <div class="stats-trend-summary"><strong data-stat="trend-total">@Model.ProductivityTotal</strong><span>завершено за період</span></div>
+
+            @if (Model.ProductivityTotal > 0)
+            {
+                <div class="stats-chart-scroll" tabindex="0" aria-label="Графік завершень. За потреби прокрутіть горизонтально.">
+                    <div class="stats-chart" style="--point-count:@Model.Productivity.Count">
+                        @foreach (var point in Model.Productivity)
+                        {
+                            <div class="stats-chart-column" title="@PointRange(point): @point.Completed завершено">
+                                <div class="stats-chart-plot">
+                                    <div class="stats-chart-bar @(point.Completed == 0 ? "stats-zero-bar" : "")"
+                                         style="--bar-height:@CssPercent(Portion(point.Completed, maximum))">
+                                        <span>@point.Completed</span>
+                                    </div>
+                                </div>
+                                <span class="stats-chart-label">@PointLabel(point)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <details class="stats-table-details">
+                    <summary>Точні значення графіка</summary>
+                    <div class="table-responsive mt-2">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th scope="col">Період</th><th scope="col" class="text-end">Завершено</th></tr></thead>
+                            <tbody>
+                            @foreach (var point in Model.Productivity)
+                            {
+                                <tr><td>@PointRange(point)</td><td class="text-end">@point.Completed</td></tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
+            else
+            {
+                <div class="stats-chart-empty">
+                    <strong>За цей період немає завершень із відомою датою.</strong>
+                    <span>Після завершення завдання графік оновиться.</span>
+                </div>
+            }
+            @if (Model.UndatedCompletedTasks > 0)
+            {
+                <p class="small text-muted border-top pt-3 mt-3 mb-0" data-stat="undated">
+                    Виконані без відомої дати в акаунті: <strong>@Model.UndatedCompletedTasks</strong>. Вони враховуються в підсумках за датою створення, але не в графіку завершень.
+                </p>
+            }
+        </div>
+    </section>
+
+    @if (Model.UnknownCreationDates > 0)
+    {
+        <p class="small text-muted mt-3">@Model.UnknownCreationDates завдань без відомої дати створення включено лише у вибірку «За весь час».</p>
+    }
+</div>

@@ -6,7 +6,7 @@
     <h1 class="h2 mb-0">Активні завдання</h1>
     <a asp-action="Create" class="btn btn-success">Створити нове завдання</a>
 </div>
-<p class="text-muted">Автоматична черга виконання. Дедлайни — за Києвом. Бали перераховуються при відкритті сторінки.</p>
+<p class="text-muted">Бали перераховуються при відкритті сторінки.</p>
 @if (tasks.Any(t => t.QueueExplanation != null))
 {
     <div class="alert alert-info">Перші два завдання переставлено, щоб обидва можна було виконати вчасно. Бали не змінено.</div>

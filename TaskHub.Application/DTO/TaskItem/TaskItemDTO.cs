@@ -14,6 +14,7 @@ public class TaskItemDTO
     public int? Consequences { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
     public PriorityExplanation? Calculation { get; set; }
     public string? QueueExplanation { get; set; }
 }

@@ -5,7 +5,8 @@ namespace TaskHub.Core.Entities
         public Guid Id { get; set; } = Guid.NewGuid();
         public Guid UserId { get; set; }   
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-        public DateTime? UpdatedAt { get; set; } 
+        public DateTime? UpdatedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
         public Enums.State State { get; set; }
 
 
