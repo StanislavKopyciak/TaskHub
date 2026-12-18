@@ -1,0 +1,29 @@
+@using TaskHub.MVC.Services
+@model IEnumerable<TaskHub.Application.DTO.TaskItem.TaskItemDTO>
+@{ ViewData["Title"] = "Виконані завдання"; }
+<h1 class="h2">Виконані завдання</h1>
+@if (!Model.Any()) { <p class="text-muted">Виконаних завдань немає.</p> }
+<div class="table-responsive">
+<table class="table align-middle">
+    <thead><tr><th>Назва</th><th>Дедлайн (Київ)</th><th>Тривалість</th><th>Стан</th><th>Дії</th></tr></thead>
+    <tbody>
+    @foreach(var item in Model)
+    {
+        <tr>
+            <td><a asp-action="Details" asp-route-id="@item.Id">@item.Title</a></td>
+            <td>@KyivTime.Display(item.DeadLine)</td>
+            <td>@TaskDisplay.Duration(item.EstimatedMinutes)</td>
+            <td><span class="badge bg-success">Виконано</span></td>
+            <td>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form asp-action="Reopen" asp-route-id="@item.Id" method="post"><button class="btn btn-outline-primary btn-sm">Повернути до активних</button></form>
+                    <form asp-action="Delete" method="post" onsubmit="return confirm('Видалити завдання?');">
+                        <input type="hidden" name="id" value="@item.Id" /><button class="btn btn-outline-danger btn-sm">Видалити</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

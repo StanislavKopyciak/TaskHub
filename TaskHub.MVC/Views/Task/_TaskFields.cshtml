@@ -1,0 +1,52 @@
+@model TaskHub.Application.DTO.TaskItem.TaskCreateDTO
+<div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label">Назва</label>
+    <input asp-for="Title" class="form-control" maxlength="100" required />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">Опис</label>
+    <textarea asp-for="Description" class="form-control" maxlength="1000" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DeadLine" class="form-label">Дедлайн (час Києва)</label>
+    <input asp-for="DeadLine" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" required />
+    <span asp-validation-for="DeadLine" class="text-danger"></span>
+</div>
+<fieldset class="mb-3">
+    <legend class="form-label fs-6">Орієнтовна тривалість</legend>
+    <div class="row g-2">
+        <div class="col-6">
+            <label asp-for="Hours" class="form-label">Години</label>
+            <input asp-for="Hours" type="number" min="0" max="35791393" step="1" class="form-control" required />
+            <span asp-validation-for="Hours" class="text-danger"></span>
+        </div>
+        <div class="col-6">
+            <label asp-for="Minutes" class="form-label">Хвилини</label>
+            <input asp-for="Minutes" type="number" min="0" max="59" step="1" class="form-control" required />
+            <span asp-validation-for="Minutes" class="text-danger"></span>
+        </div>
+    </div>
+</fieldset>
+<div class="mb-3">
+    <label asp-for="Importance" class="form-label">Важливість (1–5)</label>
+    <select asp-for="Importance" class="form-select" required>
+        <option value="">Оберіть оцінку</option>
+        <option value="1">1 — низька</option><option value="2">2 — невисока</option>
+        <option value="3">3 — середня</option><option value="4">4 — висока</option>
+        <option value="5">5 — критична</option>
+    </select>
+    <span asp-validation-for="Importance" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Consequences" class="form-label">Наслідки запізнення (1–5)</label>
+    <select asp-for="Consequences" class="form-select" required>
+        <option value="">Оберіть оцінку</option>
+        <option value="1">1 — без суттєвих втрат</option><option value="2">2 — незначні</option>
+        <option value="3">3 — помірні</option><option value="4">4 — значні</option>
+        <option value="5">5 — серйозні наслідки</option>
+    </select>
+    <span asp-validation-for="Consequences" class="text-danger"></span>
+</div>

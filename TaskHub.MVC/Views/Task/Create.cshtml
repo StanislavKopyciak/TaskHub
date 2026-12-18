@@ -1,0 +1,16 @@
+@model TaskHub.Application.DTO.TaskItem.TaskCreateDTO
+@{ ViewData["Title"] = "Нове завдання"; }
+<div class="container mt-4" style="max-width: 600px;">
+    <h2>Створити нове завдання</h2>
+    <hr />
+    <form id="createTaskForm" asp-action="Create" method="post">
+        <partial name="_TaskFields" model="Model" />
+        <button type="submit" class="btn btn-success">Створити</button>
+        <a asp-action="Index" class="btn btn-secondary">Назад</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/task-form.js" asp-append-version="true"></script>
+    <script>initTaskForm("createTaskForm");</script>
+}

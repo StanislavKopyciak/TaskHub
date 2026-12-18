@@ -1,0 +1,20 @@
+@model TaskHub.Application.DTO.TaskItem.TaskCreateDTO
+@{ ViewData["Title"] = "Редагування"; }
+<div class="container mt-4" style="max-width: 600px;">
+    <h2>Редагування завдання</h2><hr />
+    @if (Model.EstimatedMinutes is null || Model.Importance is null || Model.Consequences is null)
+    {
+        <div class="alert alert-warning">Уточніть оцінку тривалості, важливості та наслідків для автоматичного пріоритету.</div>
+    }
+    <form id="editTaskForm" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input asp-for="Id" type="hidden" />
+        <partial name="_TaskFields" model="Model" />
+        <button type="submit" class="btn btn-primary">Зберегти</button>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Скасувати</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/task-form.js" asp-append-version="true"></script>
+    <script>initTaskForm("editTaskForm");</script>
+}

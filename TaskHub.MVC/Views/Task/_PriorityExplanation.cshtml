@@ -1,0 +1,26 @@
+@using TaskHub.MVC.Services
+@model TaskHub.Application.DTO.TaskItem.TaskItemDTO
+@if (Model.Calculation is { } c)
+{
+    <details class="mt-2">
+        <summary class="text-primary" style="cursor:pointer">Чому так?</summary>
+        <div class="border rounded p-3 mt-2 bg-light small">
+            <p class="mb-2"><strong>До дедлайну:</strong> @TaskDisplay.Duration(c.MinutesUntilDeadline)<br />
+                <strong>Виконання:</strong> @TaskDisplay.Duration(Model.EstimatedMinutes)<br />
+                <strong>Запас часу:</strong> @TaskDisplay.Duration(c.SlackMinutes)</p>
+            @if (c.Score.HasValue)
+            {
+                <ul class="list-unstyled mb-2">
+                    <li>Терміновість: @TaskDisplay.Number(c.UrgencyPoints) / 50</li>
+                    <li>Важливість (@Model.Importance / 5): @TaskDisplay.Number(c.ImportancePoints) / 30</li>
+                    <li>Наслідки (@Model.Consequences / 5): @TaskDisplay.Number(c.ConsequencesPoints) / 20</li>
+                </ul>
+                <strong>Загальний бал: @TaskDisplay.Number(c.Score) / 100</strong>
+            }
+            else
+            {
+                <p class="mb-0">Уточніть оцінку: без дедлайну, тривалості, важливості та наслідків бал не розраховується.</p>
+            }
+        </div>
+    </details>
+}

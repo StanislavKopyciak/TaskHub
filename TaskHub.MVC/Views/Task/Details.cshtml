@@ -1,0 +1,39 @@
+@using TaskHub.Core.Enums
+@using TaskHub.MVC.Services
+@model TaskHub.Application.DTO.TaskItem.TaskItemDTO
+@{ ViewData["Title"] = "Деталі завдання"; }
+<div class="container mt-4" style="max-width: 750px;">
+    <h2>@Model.Title</h2><hr />
+    <p class="text-break" style="white-space:pre-wrap">@Model.Description</p>
+    <dl class="row">
+        <dt class="col-sm-4">Дедлайн (Київ)</dt><dd class="col-sm-8">@KyivTime.Display(Model.DeadLine)</dd>
+        <dt class="col-sm-4">Стан</dt><dd class="col-sm-8">@(Model.State == State.Completed ? "Виконано" : "Активне")</dd>
+        <dt class="col-sm-4">Тривалість</dt><dd class="col-sm-8">@TaskDisplay.Duration(Model.EstimatedMinutes)</dd>
+        <dt class="col-sm-4">Важливість</dt><dd class="col-sm-8">@(Model.Importance?.ToString() ?? "Не вказано")</dd>
+        <dt class="col-sm-4">Наслідки запізнення</dt><dd class="col-sm-8">@(Model.Consequences?.ToString() ?? "Не вказано")</dd>
+        <dt class="col-sm-4">Створено</dt><dd class="col-sm-8">@KyivTime.Display(Model.CreatedAt)</dd>
+        <dt class="col-sm-4">Оновлено</dt><dd class="col-sm-8">@KyivTime.Display(Model.UpdatedAt)</dd>
+    </dl>
+    @if (Model.Calculation is { } c)
+    {
+        <div class="border rounded p-3">
+            <strong>Автоматичний бал: @TaskDisplay.Number(c.Score) / 100</strong>
+            <p class="mb-0">@c.TimingLabel</p>
+            @if (c.Score is null) { <p class="text-warning">Уточніть оцінку</p> }
+            <partial name="_PriorityExplanation" model="Model" />
+        </div>
+    }
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (Model.State != State.Completed)
+        {
+            <form asp-action="Complete" asp-route-id="@Model.Id" method="post"><button class="btn btn-success" type="submit">Виконано</button></form>
+        }
+        else
+        {
+            <form asp-action="Reopen" asp-route-id="@Model.Id" method="post"><button class="btn btn-success" type="submit">Повернути до активних</button></form>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редагувати</a>
+        <form asp-action="Delete" method="post" onsubmit="return confirm('Видалити завдання?');"><input type="hidden" name="id" value="@Model.Id" /><button class="btn btn-outline-danger">Видалити</button></form>
+        <a asp-action="@(Model.State == State.Completed ? "CompletedList" : "Index")" class="btn btn-secondary">Назад</a>
+    </div>
+</div>
