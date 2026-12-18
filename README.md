@@ -1,143 +1,115 @@
 # TaskHub
 
-TaskHub — це навчальний проєкт для керування завданнями (tasks), реалізований на платформі **.NET**.
+**TaskHub** — вебзастосунок для керування персональними завданнями, розроблений на платформі **ASP.NET Core (.NET 8)**. Проєкт дозволяє користувачам організовувати власні завдання, відстежувати їх виконання та керувати особистим списком справ.
 
-Проєкт дозволяє створювати, переглядати, редагувати та відмічати завдання як виконані або невиконані для конкретного користувача.
+## 📸 Screenshots
+
+<!-- Додай сюди скриншоти інтерфейсу -->
+
+### Список завдань
+<img width="1916" height="911" alt="image" src="https://github.com/user-attachments/assets/8090a9b2-fd07-41c7-89a9-42b90aebba3a" />
+
+### Створення завдання
+<img width="1900" height="903" alt="image" src="https://github.com/user-attachments/assets/18dc51ae-6e8e-4908-a8d3-25a74f52c175" />
+
+
+### Авторизація
+<img width="1900" height="907" alt="image" src="https://github.com/user-attachments/assets/032b9c9c-3f41-46f2-b128-5cd76d244a94" />
 
 ---
 
 ## 🚀 Основний функціонал
 
-### Авторизація та безпека
+### 🔐 Авторизація та безпека
+- Реєстрація та авторизація користувачів.
+- Підтвердження Email через Gmail API.
+- Повторне надсилання коду підтвердження.
+- JWT Authentication.
+- Refresh Token Authentication.
+- Автоматичне оновлення Access Token через Middleware.
+- Зберігання токенів у HttpOnly Cookies.
+- Валідація паролів та контроль доступу до користувацьких даних.
 
-* Реєстрація користувачів
-* Вхід у систему
-* Верифікація Email через Gmail API
-* Повторна відправка коду підтвердження Email
-* JWT Authentication
-* Refresh Token Authentication
-* Автоматичне оновлення Access Token через Middleware
-* Зберігання токенів у HttpOnly Cookies
-
-### Керування завданнями
-
-* Створення завдань
-* Редагування завдань
-* Видалення завдань
-* Перегляд списку завдань
-* Фільтрація завдань за статусом (Completed / NotCompleted)
-* Відмітка завдання як виконаного або невиконаного
-
-### Архітектура
-
-* Розділення логіки за принципами Clean Architecture
-* CQRS для обробки команд та запитів
-* Валідація даних через FluentValidation
-* Dependency Injection
+### 📋 Керування завданнями
+- Створення, редагування та видалення завдань.
+- Перегляд списку завдань.
+- Фільтрація за статусом виконання.
+- Позначення завдань як виконаних або невиконаних.
+- Індивідуальне керування завданнями для кожного користувача.
 
 ---
 
-## 🧱 Архітектура
+## 🏗 Архітектура проєкту
 
-Проєкт побудований з використанням принципів **Clean Architecture**:
+Проєкт побудований із використанням принципів **Clean Architecture**, що забезпечує розділення відповідальностей між основними шарами застосунку.
 
-### TaskHub.Core
-
-Доменно-орієнтований шар:
-
-* Entities
-* Enums
-* Domain Models
-
-### TaskHub.Application
-
-Шар бізнес-логіки:
-
-* Commands & Queries
-* Handlers
-* DTO
-* Validators
-* Interfaces
-
-### TaskHub.Infrastructure
-
-Інфраструктурний шар:
-
-* Entity Framework Core
-* SQL Server
-* Репозиторії
-* Email Service (Gmail API)
-* JWT & Refresh Token Services
-
-### TaskHub.MVC
-
-Презентаційний шар:
-
-* ASP.NET Core MVC
-* Controllers
-* Razor Views
-* Middleware
-* Cookie Management
+| Проєкт | Призначення |
+|---|---|
+| **TaskHub.Core** | Доменний шар: сутності, переліки та доменні моделі. |
+| **TaskHub.Application** | Бізнес-логіка: Commands, Queries, Handlers, DTO, Validators та Interfaces. |
+| **TaskHub.Infrastructure** | Інфраструктура: Entity Framework Core, репозиторії, робота з базою даних, Gmail API та сервіси автентифікації. |
+| **TaskHub.MVC** | Презентаційний шар: ASP.NET Core MVC, Controllers, Razor Views, Middleware та Cookie Management. |
 
 ---
 
-## 🛠 Використані технології
+## 🛠 Технологічний стек
 
-* C#
-* .NET
-* ASP.NET Core MVC
-* Entity Framework Core
-* SQL Server
-* MediatR
-* AutoMapper
-* FluentValidation
-* JWT Authentication
-* Gmail API
-* Cookie Authentication
-* LINQ
-* Git & GitHub
+**Backend**
+- C#
+- .NET 8
+- ASP.NET Core MVC
+- Entity Framework Core
+- MediatR
+- AutoMapper
+- FluentValidation
+- LINQ
 
----
+**Database**
+- PostgreSQL
+- SQL Server
 
-## 📦 Основні патерни та підходи
+**Authentication & Security**
+- JWT
+- Refresh Tokens
+- HttpOnly Cookies
+- Gmail API
 
-* Clean Architecture
-* CQRS (Command / Query Responsibility Segregation)
-* Repository Pattern
-* Mediator Pattern (MediatR)
-* Dependency Injection
-* Middleware Pipeline
-* Fluent Validation
-* Separation of Concerns
+**Tools**
+- Git
+- GitHub
+- Docker
 
 ---
 
-## 🔐 Реалізовані механізми безпеки
+## 🧩 Використані архітектурні підходи та патерни
 
-* JWT Access Tokens
-* Refresh Tokens
-* Email Verification
-* HttpOnly Cookies
-* Automatic Token Refresh
-* Password Validation
-* Access Control для користувацьких даних
-
----
-
-## 🧪 Статус проєкту
-
-Проєкт знаходиться у стадії активної розробки та використовується з навчальною метою для закріплення навичок роботи з:
-
-* архітектурою .NET застосунків
-* патернами проєктування
-* ASP.NET Core MVC
-* Entity Framework Core
-* Authentication & Authorization
-* роботою з базою даних
-* Git та GitHub
+- Clean Architecture
+- CQRS (Command Query Responsibility Segregation)
+- Repository Pattern
+- Mediator Pattern
+- Dependency Injection
+- Separation of Concerns
+- Middleware Pipeline
 
 ---
 
-## 📄 Автор
+## 🔒 Безпека
+
+У застосунку реалізовано декілька механізмів захисту:
+- JWT Access Tokens для автентифікації.
+- Refresh Tokens для оновлення сесій.
+- HttpOnly Cookies для зберігання токенів.
+- Email Verification для підтвердження облікових записів.
+- Перевірка прав доступу до персональних завдань.
+
+---
+
+## 📌 Статус розробки
+
+Проєкт перебуває в активній розробці та створений з навчальною метою для практичного застосування сучасних підходів до розробки вебзастосунків на платформі .NET.
+
+---
+
+## 👨‍💻 Автор
 
 **Stanislav Kopyciak**
