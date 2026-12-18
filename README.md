@@ -6,15 +6,24 @@
 
 <!-- Додай сюди скриншоти інтерфейсу -->
 
-### Список завдань
-<img width="1916" height="911" alt="image" src="https://github.com/user-attachments/assets/8090a9b2-fd07-41c7-89a9-42b90aebba3a" />
+### Список активних завдань
+<img width="1891" height="897" alt="image" src="https://github.com/user-attachments/assets/bfc5def4-fdc0-4688-9abc-910ebf1eacfb" />
+
+### Список виконаних завдань
+<img width="1897" height="892" alt="image" src="https://github.com/user-attachments/assets/2587c639-0f61-4949-8b8a-b3d6eded72eb" />
 
 ### Створення завдання
 <img width="1900" height="903" alt="image" src="https://github.com/user-attachments/assets/18dc51ae-6e8e-4908-a8d3-25a74f52c175" />
 
+### Деталі завдання
+<img width="1877" height="900" alt="image" src="https://github.com/user-attachments/assets/2931c3ba-2862-4a87-be1d-721850cea5c3" />
 
 ### Авторизація
 <img width="1900" height="907" alt="image" src="https://github.com/user-attachments/assets/032b9c9c-3f41-46f2-b128-5cd76d244a94" />
+
+### Статистика
+<img width="1882" height="905" alt="image" src="https://github.com/user-attachments/assets/42e24da5-cebf-4c7a-a94b-dc487d1950b1" />
+
 
 ---
 
